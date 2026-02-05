@@ -1,0 +1,55 @@
+﻿@page "/strings"
+
+<style>
+    .my-container { font-family: sans-serif; padding: 20px; }
+    .list-item { margin: 5px 0; padding: 5px; border-bottom: 1px solid #ccc; }
+    .delete-btn { color: red; margin-left: 10px; cursor: pointer; }
+</style>
+
+<div class="my-container">
+    <h3>My Simple List</h3>
+
+    @* Input area *@
+    <input @bind="newString" placeholder="Type something..." />
+    <button @onclick="AddToList">Add</button>
+
+    @* List Display *@
+    @if (myList.Count == 0)
+    {
+        <p>The list is empty.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var str in myList)
+            {
+                <li class="list-item">
+                    @str
+                    <button class="delete-btn" @onclick="() => RemoveFromList(str)">Delete</button>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    // State: The data that changes
+    private List<string> myList = new List<string>();
+    private string newString = "";
+
+    // Action: Logic to add an item
+    private void AddToList()
+    {
+        if (!string.IsNullOrWhiteSpace(newString))
+        {
+            myList.Add(newString);
+            newString = ""; // Clear input
+        }
+    }
+
+    // Action: Logic to remove an item
+    private void RemoveFromList(string item)
+    {
+        myList.Remove(item);
+    }
+}

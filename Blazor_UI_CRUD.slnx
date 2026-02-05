@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Blazor_UI_CRUD/Blazor_UI_CRUD.csproj" />
+  <Project Path="DemoAPI/DemoAPI.csproj" />
+</Solution>

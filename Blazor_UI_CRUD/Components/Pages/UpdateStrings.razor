@@ -1,0 +1,98 @@
+﻿@page "/update"
+
+<style>
+	.my-container {
+		font-family: sans-serif;
+		padding: 20px;
+	}
+
+	.list-item {
+		margin: 5px 0;
+		padding: 5px;
+		border-bottom: 1px solid #ccc;
+	}
+
+	.delete-btn {
+		color: red;
+		margin-left: 10px;
+		cursor: pointer;
+	}
+</style>
+
+<div class="my-container">
+	<h3>My Simple List</h3>
+
+	@* Input area *@
+	<input @bind="newString" placeholder="Type something..." />
+	<button @onclick="AddToList">Add</button>
+
+	@* List Display *@
+	@if (myList.Count == 0)
+	{
+		<p>The list is empty.</p>
+	}
+	else
+	{
+@for (int i = 0; i < myList.Count; i++)
+{
+	int index = i; // Local copy for the lambda expression
+	<div class="list-item">
+		@if (editIndex == index)
+		{
+			@* Edit Mode *@
+			<input @bind="editText" />
+			<button @onclick="() => SaveUpdate(index)">Save</button>
+			<button @onclick="CancelEdit">Cancel</button>
+		}
+		else
+		{
+			@* View Mode *@
+			<span>@myList[index]</span>
+			<button @onclick="() => StartEdit(index)">Edit</button>
+			<button class="delete-btn" @onclick="() => RemoveFromList(myList[index])">Delete</button>
+		}
+	</div>
+}
+	}
+</div>
+
+@code {
+	// State: The data that changes
+	private List<string> myList = new List<string>();
+	private string newString = "";
+	private int editIndex = -1; // -1 means no one is being edited
+	private string editText = "";
+
+	// Action: Logic to add an item
+	private void AddToList()
+	{
+		if (!string.IsNullOrWhiteSpace(newString))
+		{
+			myList.Add(newString);
+			newString = ""; // Clear input
+		}
+	}
+
+	// Action: Logic to remove an item
+	private void RemoveFromList(string item)
+	{
+		myList.Remove(item);
+	}
+
+private void StartEdit(int index)
+{
+	editIndex = index;
+	editText = myList[index];
+}
+
+private void SaveUpdate(int index)
+{
+	myList[index] = editText;
+	CancelEdit();
+}
+
+private void CancelEdit()
+{
+	editIndex = -1;
+}
+}

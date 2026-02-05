@@ -1,0 +1,141 @@
+﻿@page "/todo"
+
+<style>
+    .todo-app {
+        max-width: 600px;
+        margin: auto;
+        font-family: Arial;
+    }
+
+    .todo-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+
+        .todo-table th, .todo-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+    .done-task {
+        text-decoration: line-through;
+        color: gray;
+    }
+
+    .header {
+        background-color: #f4f4f4;
+    }
+
+    .actions button {
+        margin-right: 5px;
+    }
+</style>
+
+<div class="todo-app">
+    <h2>ToDo List Manager</h2>
+
+    @* Add New Item Section *@
+    <div style="border: 1px solid #333; padding: 10px;">
+        <input @bind="newTitle" placeholder="Task description..." />
+        <button @onclick="AddTodo">Add Task</button>
+    </div>
+
+    @* Table Section *@
+    <table class="todo-table">
+        <thead class="header">
+            <tr>
+                <th>Status</th>
+                <th>Task</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in items)
+            {
+                <tr>
+                    <td>
+                        @* Toggle completion *@
+                        <input type="checkbox" checked="@item.IsDone" @onchange="() => ToggleDone(item)" />
+                    </td>
+                    <td>
+                        @if (editingId == item.Id)
+                        {
+                            @* Edit Mode *@
+                            <input @bind="editingTitle" />
+                        }
+                        else
+                        {
+                            @* Display Mode *@
+                            <span class="@(item.IsDone ? "done-task" : "")">@item.Title</span>
+                        }
+                    </td>
+                    <td class="actions">
+                        @if (editingId == item.Id)
+                        {
+                            <button @onclick="() => SaveEdit(item)">Save</button>
+                            <button @onclick="CancelEdit">Cancel</button>
+                        }
+                        else
+                        {
+                            <button @onclick="() => StartEdit(item)">Edit</button>
+                            <button style="color:red" @onclick="() => RemoveTodo(item)">Delete</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private List<TodoItem> items = new List<TodoItem>();
+    private string newTitle = "";
+    private int nextId = 1;
+
+    // Helper variables for editing
+    private int editingId = -1;
+    private string editingTitle = "";
+
+    // C - Create
+    private void AddTodo()
+    {
+        if (!string.IsNullOrWhiteSpace(newTitle))
+        {
+            items.Add(new TodoItem { Id = nextId++, Title = newTitle, IsDone = false });
+            newTitle = "";
+        }
+    }
+
+    // R - Read (Is handled by the @foreach)
+
+    // U - Update
+    private void StartEdit(TodoItem item)
+    {
+        editingId = item.Id;
+        editingTitle = item.Title;
+    }
+
+    private void SaveEdit(TodoItem item)
+    {
+        item.Title = editingTitle;
+        editingId = -1; // Exit edit mode
+    }
+
+    private void CancelEdit()
+    {
+        editingId = -1;
+    }
+ 
+    private void ToggleDone(TodoItem item)
+    {
+        item.IsDone = !item.IsDone;
+    }
+
+    // D - Delete
+    private void RemoveTodo(TodoItem item)
+    {
+        items.Remove(item);
+    }
+}
